@@ -297,7 +297,9 @@ public class Receiver extends BroadcastReceiver {
         if (this instanceof InternalReceiver && context.getPackageManager()
                 .getComponentEnabledSetting(new ComponentName(context, Receiver.class)) ==
                 PackageManager.COMPONENT_ENABLED_STATE_DISABLED) {
-            // switching the app off disables Receiver, pending alarms must not outlive that
+            // switching the app off disables Receiver, pending alarms must not outlive that.
+            // A fired timer still has to drop its PendingIntent, or startTimer() sees it as set.
+            if (intent.hasExtra("timer")) stopTimer(context, intent.getIntExtra("timer", 0));
             return;
         }
         if (intent.hasExtra("timer")) {
