@@ -33,6 +33,9 @@ public class StartReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(final Context context, final Intent intent) {
         if (BuildConfig.DEBUG) Logger.log("received: " + intent.getAction());
+        // exported: an explicit intent from another app must not reschedule the timers
+        if (!Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction()) &&
+                !Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction())) return;
         LogDeleteService.enqueueJob(context);
         if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
             // AC already connected on boot?
