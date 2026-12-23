@@ -32,7 +32,7 @@ public class UnlockReceiver extends BroadcastReceiver {
         final String action = intent.getAction();
         if (Intent.ACTION_USER_PRESENT.equals(action)) {
             context.sendBroadcast(
-                    new Intent(context, Receiver.class).setAction(USER_PRESENT_ACTION));
+                    new Intent(context, InternalReceiver.class).setAction(USER_PRESENT_ACTION));
         }
     }
 }

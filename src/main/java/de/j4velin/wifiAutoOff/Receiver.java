@@ -21,9 +21,11 @@ import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.bluetooth.BluetoothDevice;
 import android.content.BroadcastReceiver;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageManager;
 import android.content.SharedPreferences;
 import android.net.NetworkInfo;
 import android.net.wifi.SupplicantState;
@@ -283,9 +285,19 @@ public class Receiver extends BroadcastReceiver {
         final String action = intent.getAction();
         if (BuildConfig.DEBUG) Logger.log("received: " + action);
         SharedPreferences prefs = getSharedPreferences(context);
-        if ((intent.hasExtra("timer") || intent.hasExtra("changeWiFi")) &&
-                !(this instanceof InternalReceiver)) {
-            // internal extras honored only by the non-exported InternalReceiver
+        boolean internalOnly = intent.hasExtra("timer") || intent.hasExtra("changeWiFi") ||
+                ScreenChangeDetector.SCREEN_OFF_ACTION.equals(action) ||
+                ScreenChangeDetector.SCREEN_ON_ACTION.equals(action) ||
+                UnlockReceiver.USER_PRESENT_ACTION.equals(action) ||
+                POWER_CONNECTED.equals(action);
+        if (internalOnly && !(this instanceof InternalReceiver)) {
+            // the app's own commands are honored only by the non-exported InternalReceiver
+            return;
+        }
+        if (this instanceof InternalReceiver && context.getPackageManager()
+                .getComponentEnabledSetting(new ComponentName(context, Receiver.class)) ==
+                PackageManager.COMPONENT_ENABLED_STATE_DISABLED) {
+            // switching the app off disables Receiver, pending alarms must not outlive that
             return;
         }
         if (intent.hasExtra("timer")) {

@@ -44,7 +44,7 @@ public class StartReceiver extends BroadcastReceiver {
                         plugged == BatteryManager.BATTERY_PLUGGED_USB) {
                     context.sendBroadcast(
                             // we're not allowed to send Intent.ACTION_POWER_CONNECTED, so use our own action
-                            new Intent(context, Receiver.class)
+                            new Intent(context, InternalReceiver.class)
                                     .setAction(Receiver.POWER_CONNECTED));
                 }
             } catch (Throwable t) {

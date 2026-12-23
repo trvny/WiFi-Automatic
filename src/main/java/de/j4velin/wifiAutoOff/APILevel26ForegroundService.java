@@ -130,11 +130,11 @@ public class APILevel26ForegroundService extends Service {
 
         if (powerManager.isInteractive()) {
             if (prefs.getBoolean("on_screen_on", false)) {
-                sendBroadcast(new Intent(this, Receiver.class)
+                sendBroadcast(new Intent(this, InternalReceiver.class)
                         .setAction(ScreenChangeDetector.SCREEN_ON_ACTION));
             }
         } else if (prefs.getBoolean("off_screen_off", true)) {
-            sendBroadcast(new Intent(this, Receiver.class)
+            sendBroadcast(new Intent(this, InternalReceiver.class)
                     .setAction(ScreenChangeDetector.SCREEN_OFF_ACTION));
         }
     }

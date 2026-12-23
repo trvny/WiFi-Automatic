@@ -60,7 +60,7 @@ public class ScreenChangeDetector extends Service {
             if ((Build.VERSION.SDK_INT < 20 &&
                     !((PowerManager) getSystemService(POWER_SERVICE)).isScreenOn()) ||
                     (Build.VERSION.SDK_INT >= 20 && !APILevel20Wrapper.isScreenOn(this))) {
-                sendBroadcast(new Intent(this, Receiver.class).setAction(SCREEN_OFF_ACTION));
+                sendBroadcast(new Intent(this, InternalReceiver.class).setAction(SCREEN_OFF_ACTION));
             }
         }
 
@@ -86,7 +86,7 @@ public class ScreenChangeDetector extends Service {
         public void onReceive(final Context context, final Intent intent) {
             if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) {
                 context.sendBroadcast(
-                        new Intent(context, Receiver.class).setAction(SCREEN_OFF_ACTION));
+                        new Intent(context, InternalReceiver.class).setAction(SCREEN_OFF_ACTION));
             } else if (Intent.ACTION_SCREEN_ON.equals(intent.getAction())) {
                 final SharedPreferences prefs = Receiver.getSharedPreferences(context);
                 if (!prefs.getBoolean("on_screen_on", false)) {
@@ -97,7 +97,7 @@ public class ScreenChangeDetector extends Service {
                     }
                 }
                 context.sendBroadcast(
-                        new Intent(context, Receiver.class).setAction(SCREEN_ON_ACTION));
+                        new Intent(context, InternalReceiver.class).setAction(SCREEN_ON_ACTION));
             }
         }
 
