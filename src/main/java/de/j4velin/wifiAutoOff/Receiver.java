@@ -72,7 +72,7 @@ public class Receiver extends BroadcastReceiver {
     private void startTimer(final Context context, int id, int time) {
         String action = (id == TIMER_SCREEN_OFF) ? "SCREEN_OFF_TIMER" : "NO_NETWORK_TIMER";
         Intent timerIntent =
-                new Intent(context, Receiver.class).putExtra("timer", id).setAction(action);
+                new Intent(context, InternalReceiver.class).putExtra("timer", id).setAction(action);
         if (PendingIntent.getBroadcast(context, id, timerIntent,
                 PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE) == null) {
             Util.setTimer(context, AlarmManager.RTC_WAKEUP,
@@ -96,7 +96,7 @@ public class Receiver extends BroadcastReceiver {
      * @return true, if timer was actually active
      */
     private boolean stopTimer(final Context context, int id) {
-        Intent timerIntent = new Intent(context, Receiver.class).putExtra("timer", id)
+        Intent timerIntent = new Intent(context, InternalReceiver.class).putExtra("timer", id)
                 .setAction(id == TIMER_SCREEN_OFF ? "SCREEN_OFF_TIMER" : "NO_NETWORK_TIMER");
         PendingIntent pendingIntent = PendingIntent.getBroadcast(context, id, timerIntent,
                 PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
@@ -283,6 +283,11 @@ public class Receiver extends BroadcastReceiver {
         final String action = intent.getAction();
         if (BuildConfig.DEBUG) Logger.log("received: " + action);
         SharedPreferences prefs = getSharedPreferences(context);
+        if ((intent.hasExtra("timer") || intent.hasExtra("changeWiFi")) &&
+                !(this instanceof InternalReceiver)) {
+            // internal extras honored only by the non-exported InternalReceiver
+            return;
+        }
         if (intent.hasExtra("timer")) {
             // one of the timers expired -> turn wifi off
             if (!shouldSkipAutoOff(context, prefs)) {
@@ -297,6 +302,7 @@ public class Receiver extends BroadcastReceiver {
             }
             Start.createTimers(context);
         } else {
+            if (action == null) return;
             switch (action) {
                 case ScreenChangeDetector.SCREEN_OFF_ACTION:
                     if (prefs.getBoolean("off_screen_off", true)) {

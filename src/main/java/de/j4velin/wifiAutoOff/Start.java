@@ -62,7 +62,7 @@ abstract class Start {
                 cal.add(Calendar.DAY_OF_MONTH, 1);
 
             PendingIntent pi = PendingIntent.getBroadcast(c, Receiver.TIMER_ON_AT,
-                    new Intent(c, Receiver.class).putExtra("changeWiFi", true).setAction("ON_AT"),
+                    new Intent(c, InternalReceiver.class).putExtra("changeWiFi", true).setAction("ON_AT"),
                     PENDING_INTENT_FLAGS);
             Util.setTimer(c, AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), pi);
             if (BuildConfig.DEBUG) Logger.log(
@@ -70,7 +70,7 @@ abstract class Start {
 
         } else { // stop timer
             am.cancel(PendingIntent.getBroadcast(c, Receiver.TIMER_ON_AT,
-                    new Intent(c, Receiver.class).putExtra("changeWiFi", true).setAction("ON_AT"),
+                    new Intent(c, InternalReceiver.class).putExtra("changeWiFi", true).setAction("ON_AT"),
                     PENDING_INTENT_FLAGS));
         }
         if (prefs.getBoolean("off_at", false)) {
@@ -88,14 +88,14 @@ abstract class Start {
                 cal.add(Calendar.DAY_OF_MONTH, 1);
 
             PendingIntent pi = PendingIntent.getBroadcast(c, Receiver.TIMER_OFF_AT,
-                    new Intent(c, Receiver.class).putExtra("changeWiFi", false).setAction("OFF_AT"),
+                    new Intent(c, InternalReceiver.class).putExtra("changeWiFi", false).setAction("OFF_AT"),
                     PENDING_INTENT_FLAGS);
             Util.setTimer(c, AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), pi);
             if (BuildConfig.DEBUG) Logger.log(
                     "OFF_AT alarm set at " + new Date(cal.getTimeInMillis()).toLocaleString());
         } else { // stop timer
             am.cancel(PendingIntent.getBroadcast(c, Receiver.TIMER_OFF_AT,
-                    new Intent(c, Receiver.class).putExtra("changeWiFi", false).setAction("OFF_AT"),
+                    new Intent(c, InternalReceiver.class).putExtra("changeWiFi", false).setAction("OFF_AT"),
                     PENDING_INTENT_FLAGS));
         }
         if (BuildConfig.DEBUG) Logger.log("ON/OFF timers set");
@@ -122,11 +122,11 @@ abstract class Start {
                             prefs.getInt("on_every_time", Receiver.ON_EVERY_TIME_MIN / 60);
             am.setInexactRepeating(AlarmManager.RTC_WAKEUP, System.currentTimeMillis(), interval,
                     PendingIntent.getBroadcast(c, Receiver.TIMER_ON_EVERY,
-                            new Intent(c, Receiver.class).putExtra("changeWiFi", true)
+                            new Intent(c, InternalReceiver.class).putExtra("changeWiFi", true)
                                     .setAction("ON_EVERY"), PENDING_INTENT_FLAGS));
         } else { // stop timer
             am.cancel(PendingIntent.getBroadcast(c, Receiver.TIMER_ON_EVERY,
-                    new Intent(c, Receiver.class).putExtra("changeWiFi", true)
+                    new Intent(c, InternalReceiver.class).putExtra("changeWiFi", true)
                             .setAction("ON_EVERY"), PENDING_INTENT_FLAGS));
         }
 
