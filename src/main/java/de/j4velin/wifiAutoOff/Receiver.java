@@ -21,9 +21,11 @@ import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.bluetooth.BluetoothDevice;
 import android.content.BroadcastReceiver;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageManager;
 import android.content.SharedPreferences;
 import android.net.NetworkInfo;
 import android.net.wifi.SupplicantState;
@@ -72,7 +74,7 @@ public class Receiver extends BroadcastReceiver {
     private void startTimer(final Context context, int id, int time) {
         String action = (id == TIMER_SCREEN_OFF) ? "SCREEN_OFF_TIMER" : "NO_NETWORK_TIMER";
         Intent timerIntent =
-                new Intent(context, Receiver.class).putExtra("timer", id).setAction(action);
+                new Intent(context, InternalReceiver.class).putExtra("timer", id).setAction(action);
         if (PendingIntent.getBroadcast(context, id, timerIntent,
                 PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE) == null) {
             Util.setTimer(context, AlarmManager.RTC_WAKEUP,
@@ -96,7 +98,7 @@ public class Receiver extends BroadcastReceiver {
      * @return true, if timer was actually active
      */
     private boolean stopTimer(final Context context, int id) {
-        Intent timerIntent = new Intent(context, Receiver.class).putExtra("timer", id)
+        Intent timerIntent = new Intent(context, InternalReceiver.class).putExtra("timer", id)
                 .setAction(id == TIMER_SCREEN_OFF ? "SCREEN_OFF_TIMER" : "NO_NETWORK_TIMER");
         PendingIntent pendingIntent = PendingIntent.getBroadcast(context, id, timerIntent,
                 PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
@@ -283,6 +285,23 @@ public class Receiver extends BroadcastReceiver {
         final String action = intent.getAction();
         if (BuildConfig.DEBUG) Logger.log("received: " + action);
         SharedPreferences prefs = getSharedPreferences(context);
+        boolean internalOnly = intent.hasExtra("timer") || intent.hasExtra("changeWiFi") ||
+                ScreenChangeDetector.SCREEN_OFF_ACTION.equals(action) ||
+                ScreenChangeDetector.SCREEN_ON_ACTION.equals(action) ||
+                UnlockReceiver.USER_PRESENT_ACTION.equals(action) ||
+                POWER_CONNECTED.equals(action);
+        if (internalOnly && !(this instanceof InternalReceiver)) {
+            // the app's own commands are honored only by the non-exported InternalReceiver
+            return;
+        }
+        if (this instanceof InternalReceiver && context.getPackageManager()
+                .getComponentEnabledSetting(new ComponentName(context, Receiver.class)) ==
+                PackageManager.COMPONENT_ENABLED_STATE_DISABLED) {
+            // switching the app off disables Receiver, pending alarms must not outlive that.
+            // A fired timer still has to drop its PendingIntent, or startTimer() sees it as set.
+            if (intent.hasExtra("timer")) stopTimer(context, intent.getIntExtra("timer", 0));
+            return;
+        }
         if (intent.hasExtra("timer")) {
             // one of the timers expired -> turn wifi off
             if (!shouldSkipAutoOff(context, prefs)) {
@@ -297,6 +316,7 @@ public class Receiver extends BroadcastReceiver {
             }
             Start.createTimers(context);
         } else {
+            if (action == null) return;
             switch (action) {
                 case ScreenChangeDetector.SCREEN_OFF_ACTION:
                     if (prefs.getBoolean("off_screen_off", true)) {

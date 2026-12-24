@@ -33,6 +33,9 @@ public class StartReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(final Context context, final Intent intent) {
         if (BuildConfig.DEBUG) Logger.log("received: " + intent.getAction());
+        // exported: an explicit intent from another app must not reschedule the timers
+        if (!Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction()) &&
+                !Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction())) return;
         LogDeleteService.enqueueJob(context);
         if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
             // AC already connected on boot?
@@ -44,7 +47,7 @@ public class StartReceiver extends BroadcastReceiver {
                         plugged == BatteryManager.BATTERY_PLUGGED_USB) {
                     context.sendBroadcast(
                             // we're not allowed to send Intent.ACTION_POWER_CONNECTED, so use our own action
-                            new Intent(context, Receiver.class)
+                            new Intent(context, InternalReceiver.class)
                                     .setAction(Receiver.POWER_CONNECTED));
                 }
             } catch (Throwable t) {
